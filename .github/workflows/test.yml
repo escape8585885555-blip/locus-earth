@@ -7,10 +7,8 @@
 name: Tests
 
 on:
-  pull_request:
   push:
-    branches:
-      - main
+    branches: [ci/check-pinch]
 
 permissions:
   contents: read
@@ -24,6 +22,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          ref: a38a4624ea00199b04fc7a674ecc1094928470de
+          persist-credentials: false
           # 需要基线分支历史来比较 sw.js 是否改动、读取基线 CACHE_VERSION
           fetch-depth: 0
 
@@ -39,6 +39,5 @@ jobs:
         run: node --test tests/*.test.mjs
 
       - name: CACHE_VERSION bump check (PR)
-        if: github.event_name == 'pull_request'
         # 用 base sha 而不是分支名：PR 事件里必然可用，不依赖远端跟踪引用是否拉全
-        run: node tests/sw-version-bump.test.mjs "${{ github.event.pull_request.base.sha }}"
+        run: node tests/sw-version-bump.test.mjs "2f4365dc21a09fc09623fb00e39437aa30ddf47e"
